@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>Identity Gems - Prayer Ministry &amp; Scripture Declarations</title>
+    <!-- Web App Manifest & Mobile Meta -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Identity Gems">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <meta name="description" content="73 biblical identity statements paired with gemstones and scripture for Evangelical and Charismatic prayer ministry. Works fully offline.">
+    <!-- Google Fonts for Sacred & Clean Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <!-- App Container (Mobile-first responsive frame) -->
+    <div id="app" class="app-container">
+      <!-- Top App Navigation Bar -->
+      <header class="app-header" id="mainHeader">
+        <div class="header-inner">
+          <div class="header-brand" id="brandButton" role="button" tabindex="0"
+            title="Go to Home">
+            <div class="brand-gem-icon"> <img src="assets/menu-stone.jpg" alt="Identity Gems Logo"
+                class="brand-logo-img"> </div>
+            <div class="brand-titles">
+              <h1 class="brand-title">Identity Gems</h1>
+              <span class="brand-subtitle">Prayer Ministry &amp; Scripture</span>
+            </div>
+          </div>
+          <nav class="header-actions" aria-label="Main Navigation"> <button type="button"
+              class="nav-btn" id="btnHowToUse" title="How to use this app">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line> </svg> <span
+                class="nav-btn-text">How to Use</span> </button> <button type="button"
+              class="nav-btn nav-btn-fav" id="btnFavourites" title="View Favourites">
+              <svg class="icon icon-heart" viewBox="0 0 24 24" fill="currentColor"
+                stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg> <span class="nav-btn-text">Favourites</span> <span class="fav-badge"
+                id="favCountBadge" aria-label="Favourite count">0</span> </button>
+          </nav>
+        </div>
+      </header>
+      <!-- Main Content Area -->
+      <main class="app-main" id="mainContent">
+        <!-- ========================================== -->
+        <!-- VIEW 1: HOME SCREEN (GEMSTONES 3-ACROSS)   -->
+        <!-- ========================================== -->
+        <section id="viewHome" class="app-view active-view" aria-label="Home Screen">
+          <!-- Search Section -->
+          <div class="search-section">
+            <div class="search-box-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> <input
+                id="searchInput" class="search-input" placeholder="Search by statement or gemstone..."
+                autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search gemstones and identity statements"
+                type="search"> <button type="button" id="searchClearBtn" class="search-clear-btn"
+                title="Clear search" aria-label="Clear search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line> </svg> </button>
+            </div>
+            <!-- Live Count & Filter Hint -->
+            <div class="search-meta"> <span id="resultsCountText" class="results-count-text">73
+                Identity Statements</span> <span class="long-press-tip">Tip:
+                Tap heart or hold card to favourite</span> </div>
+          </div>
+          <!-- 3-Across Gemstones Grid -->
+          <div class="grid-container" id="gemstonesGrid" role="region" aria-label="Gemstones Grid">
+            <!-- Rendered dynamically by app.js --> </div>
+          <!-- No Results Empty State -->
+          <div id="noResultsState" class="empty-state hidden">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> </div>
+            <h3>No matching statements found</h3>
+            <p>Try searching for a different word from the identity statement or
+              gemstone name.</p>
+            <button type="button" class="btn btn-outline" id="btnResetSearch">Show
+              All 73 Gemstones</button> </div>
+        </section>
+        <!-- ========================================== -->
+        <!-- VIEW 2: FAVOURITES SCREEN                  -->
+        <!-- ========================================== -->
+        <section id="viewFavourites" class="app-view hidden" aria-label="Favourites Screen">
+          <div class="subpage-header"> <button type="button" class="back-link-btn"
+              id="btnBackFromFav" aria-label="Back to home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline> </svg> <span>Back
+                to All</span> </button>
+            <h2 class="subpage-title">Saved Favourites</h2>
+            <span class="subpage-subtitle" id="favSubpageCount">0 gems marked</span>
+          </div>
+          <!-- Favourites Grid (Same 3 across) -->
+          <div class="grid-container" id="favouritesGrid" role="region" aria-label="Favourites Grid">
+            <!-- Rendered dynamically by app.js --> </div>
+          <!-- Empty Favourites State -->
+          <div id="noFavouritesState" class="empty-state hidden">
+            <div class="empty-state-icon heart-empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg> </div>
+            <h3>No favourites marked yet</h3>
+            <p>Tap the heart on any gemstone or long-press its card on the home
+              screen to pin it here for quick access during prayer ministry.</p>
+            <button type="button" class="btn btn-primary" id="btnBrowseAllFromFav">Browse
+              All Gemstones</button> </div>
+        </section>
+        <!-- ========================================== -->
+        <!-- VIEW 3: HOW TO USE THIS APP                -->
+        <!-- ========================================== -->
+        <section id="viewHowToUse" class="app-view hidden" aria-label="How to Use This App">
+          <div class="subpage-header"> <button type="button" class="back-link-btn"
+              id="btnBackFromHowTo" aria-label="Back to home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline> </svg> <span>Back
+                to All</span> </button>
+            <h2 class="subpage-title">How to Use This App</h2>
+            <span class="subpage-subtitle">A Guide for Evangelical &amp;
+              Charismatic Prayer Ministry</span> </div>
+          <div class="instructions-card">
+            <!-- Overview -->
+            <div class="instruction-block hero-instruction">
+              <div class="instruction-badge">Purpose</div>
+              <h3>Ministering God's Biblical Identity</h3>
+              <p> In Evangelical and Charismatic prayer ministry, declaring a
+                believer’s true identity in Christ breaks spiritual strongholds,
+                dismantles lies of condemnation or rejection, and releases
+                faith, peace, and divine healing (<em>2 Corinthians 5:17</em>, <em>Ephesians
+                  1:3–14</em>). </p>
+              <p> This app pairs <strong>73 biblical identity statements</strong>
+                with symbolic gemstones and their associated scriptures to serve
+                as an instant, prayer-ready companion during personal or
+                corporate ministry. </p>
+            </div>
+            <!-- Step 1 -->
+            <div class="instruction-step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h4>Listen to the Holy Spirit</h4>
+                <p> As you prepare to pray or as you listen to the person you
+                  are ministering to, quietly ask the Holy Spirit: <em>"Lord,
+                    what is Your heart and true identity statement for this
+                    brother or sister today?"</em> Mentally select the statement
+                  that God highlights (for example: <strong>Healed</strong>, <strong>Adopted</strong>,
+                  <strong>Delivered</strong>, <strong>A Warrior</strong>, or <strong>Free</strong>).
+                  </p> </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="instruction-step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h4>Search or Browse</h4>
+                <p> Use the search box on the home screen to find the identity
+                  statement by typing any word (e.g., <em>"warrior"</em>, <em>"rest"</em>,
+                  <em>"righteous"</em>) or by the gemstone name (e.g., <em>"obsidian"</em>,
+                  <em>"sapphire"</em>, <em>"citrine"</em>). Alternatively,
+                  scroll through the 3-across gemstone gallery to browse the
+                  collection. </p>
+              </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="instruction-step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h4>Declare Scripture in Prayer</h4>
+                <p> Tap on any gemstone to open its full scripture document.
+                  Speak and declare God's living Word over the person: <em>"The
+                    Word of God says you are..."</em>. You can easily tap the
+                  copy button next to any verse to text it to them or save it
+                  for follow-up encouragement. </p>
+              </div>
+            </div>
+            <!-- Step 4 -->
+            <div class="instruction-step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <h4>Save Favourites</h4>
+                <p> Tap the heart icon in the corner of any gemstone, or <strong>press
+                    and hold (long-press)</strong> the gemstone card for half a
+                  second. Tap the <strong>Favourites</strong> button in the
+                  header at any time to see your curated list of frequently
+                  ministered statements. </p>
+              </div>
+            </div>
+            <!-- Step 5 -->
+            <div class="instruction-step">
+              <div class="step-number">5</div>
+              <div class="step-content">
+                <h4>100% Offline Use on iPhone &amp; Android</h4>
+                <p> This app requires no internet and stores all 73 documents
+                  and gemstone images locally on your device. You can add it
+                  directly to your phone's home screen: </p>
+                <div class="pwa-install-boxes">
+                  <div class="pwa-box"> <strong>iPhone (Safari):</strong> <span>Tap
+                      the <strong>Share</strong> button (box with upward arrow)
+                      at the bottom, then choose <strong>"Add to Home Screen"</strong>.</span>
+                  </div>
+                  <div class="pwa-box"> <strong>Android (Chrome):</strong> <span>Tap
+                      the <strong>Menu</strong> (three dots) in the top-right
+                      corner, then select <strong>"Add to Home screen"</strong>
+                      or <strong>"Install app"</strong>.</span> </div>
+                </div>
+              </div>
+            </div>
+            <div class="instruction-footer"> <button type="button" class="btn btn-primary"
+                id="btnStartUsingApp">Return to Gemstones</button> </div>
+          </div>
+        </section>
+        <!-- ========================================== -->
+        <!-- VIEW 4: DETAIL VIEW (SCRIPTURE VERSES)     -->
+        <!-- ========================================== -->
+        <section id="viewDetail" class="app-view hidden" aria-label="Gemstone Scripture Detail">
+          <!-- Sticky Sub-Nav Header -->
+          <div class="detail-top-nav"> <button type="button" class="back-link-btn"
+              id="btnBackFromDetail" aria-label="Back to gemstones">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline> </svg> <span id="detailBackLabel">Back</span>
+            </button>
+            <div class="detail-actions">
+              <!-- Text Size Toggle --> <button type="button" class="action-icon-btn"
+                id="btnToggleFontSize" title="Adjust text size" aria-label="Adjust text size">
+                <span class="font-size-label">Aa</span> </button>
+              <!-- Share Declaration --> <button type="button" class="action-icon-btn"
+                id="btnShareDetail" title="Share Identity &amp; Scripture" aria-label="Share">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line> </svg>
+              </button>
+              <!-- Favorite Toggle in Detail --> <button type="button" class="action-icon-btn btn-fav-detail"
+                id="btnFavDetail" title="Toggle Favourite" aria-label="Toggle Favourite">
+                <svg class="icon-heart-detail" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg> </button> </div>
+          </div>
+          <!-- Detail Hero Content -->
+          <div class="detail-hero" id="detailHero">
+            <div class="detail-gem-frame"> <img id="detailGemImage" src="" alt="Gemstone Image"
+                class="detail-gem-img"> </div>
+            <div class="detail-meta"> <span class="detail-stone-badge" id="detailStoneBadge">Gemstone
+                Name</span>
+              <h2 class="detail-declaration-title" id="detailDeclaration">I am a
+                Warrior</h2>
+              <div class="detail-stats-bar"> <span class="detail-verse-count" id="detailVerseCount">0
+                  Verses</span> <span class="detail-prayer-prompt">Declare
+                  these verses in prayer over the person</span> </div>
+            </div>
+          </div>
+          <!-- List of Bible Verses -->
+          <div class="verses-container" id="versesContainer" role="region" aria-label="Bible Verses List">
+            <!-- Rendered dynamically by app.js --> </div>
+          <!-- Next / Previous Bottom Navigation Bar -->
+          <nav class="detail-bottom-nav" aria-label="Adjacent Gemstones Navigation">
+            <button type="button" class="btn btn-nav-gem" id="btnPrevGem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline> </svg>
+              <div class="btn-nav-text"> <span class="nav-direction">Previous</span>
+                <span class="nav-gem-name" id="prevGemName">-</span> </div>
+            </button> <button type="button" class="btn btn-nav-gem" id="btnNextGem">
+              <div class="btn-nav-text text-right"> <span class="nav-direction">Next</span>
+                <span class="nav-gem-name" id="nextGemName">-</span> </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline> </svg> </button>
+          </nav>
+        </section>
+      </main>
+      <!-- Floating Toast Notification -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <!-- Load Offline Dataset Script directly (Zero CORS restriction on file://) -->
+    <script src="gems_data.js"></script>
+    <!-- Main Application Logic -->
+    <script src="app.js"></script>
+  </body>
+</html>
