@@ -1,5 +1,5 @@
 // Identity Gems Service Worker - Full Offline Support
-const CACHE_NAME = 'identity-gems-v2';
+const CACHE_NAME = 'identity-gems-v3';
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ const ASSETS_TO_CACHE = [
   "./assets/gems/gem-27.jpeg",
   "./assets/gems/gem-28.png",
   "./assets/gems/gem-29.png",
-  "./assets/gems/gem-30.png",
+  "./assets/gems/gem-30.jpg",
   "./assets/gems/gem-31.png",
   "./assets/gems/gem-32.png",
   "./assets/gems/gem-33.png",

@@ -42,9 +42,11 @@ for ($i = 1; $i -lt $rows.Count; $i++) {
     # Fix known statement quirks for clean "I am" + Concept Name display
     if ($stmt -eq 'Resiliant') { $stmt = 'Resilient' }
     if ($stmt -match '^I am\s+(.+)$') { $stmt = $Matches[1].Trim() }
+    $stoneVal = $vals[2].Trim()
+    if ($num -eq 30) { $stoneVal = 'Grandidierite' }
     $excelItems[$num] = @{
         Statement = $stmt
-        Stone = $vals[2].Trim()
+        Stone = $stoneVal
     }
 }
 
@@ -55,7 +57,7 @@ function Get-GemImage($num, $statement, $stone) {
     switch ($num) {
         5  { return "Forgiven to Forgive - Fluorite .png" }
         60 { return "Forgiven to Forgive - Fluorite .png" }
-        30 { return "Peacemaker - Moldavite.png" }
+        30 { return "Known & Seen by God - Grandidierite.jpg" }
         56 { return "Peacemaker - Moldavite.png" }
         38 { return "Ambassador _ Witness - Copper Badge.png" }
         40 { return "Citizen of Heaven - Streets of Gold.png" }

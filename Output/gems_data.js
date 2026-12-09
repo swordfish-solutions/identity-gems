@@ -2434,9 +2434,9 @@ const GEMS_DATA = [
         "number":  30,
         "statement":  "Known \u0026 Seen by God",
         "declaration":  "I am Known \u0026 Seen by God",
-        "stone":  "Moldavite",
-        "image":  "Peacemaker - Moldavite.png",
-        "imagePath":  "assets/gems/gem-30.png",
+        "stone":  "Grandidierite",
+        "image":  "Known \u0026 Seen by God - Grandidierite.jpg",
+        "imagePath":  "assets/gems/gem-30.jpg",
         "verseCount":  15,
         "verses":  [
                        {

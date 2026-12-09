@@ -121,7 +121,7 @@ Identity Gems/
 | 27 | Given Rest | Sky Blue Topaz | 18 Passages |
 | 28 | Comforted | Rose Quartz | 19 Passages |
 | 29 | Eternally Secure | Emerald | 16 Passages |
-| 30 | Known & Seen by God | Moldavite | 16 Passages |
+| 30 | Known & Seen by God | Grandidierite | 16 Passages |
 | 31 | Beloved | Black Pearl | 20 Passages |
 | 32 | Precious | Pad. Sapphire | 13 Passages |
 | 33 | Honored, Unashamed | White Pearl | 17 Passages |
