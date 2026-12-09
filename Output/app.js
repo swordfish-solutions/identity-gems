@@ -1,6 +1,6 @@
 /**
- * IDENTITY GEMS - MOBILE APP LOGIC
- * Dedicated to Evangelical & Charismatic Identity Prayer Ministry
+ * GEMS OF IDENTITY IN CHRIST - MOBILE APP LOGIC
+ * Prayer Ministry & Scripture Declarations
  * Works 100% Offline with zero external dependencies.
  */
 
@@ -11,22 +11,24 @@
   // 1. APPLICATION STATE
   // ==========================================================================
   const state = {
-    gems: [],                   // All 73 gemstone objects
-    favorites: new Set(),       // Set of gemstone IDs marked as favorites
-    currentView: 'home',        // 'home' | 'favourites' | 'howTo' | 'detail'
-    previousView: 'home',       // For context-aware Back navigation
-    selectedGemId: null,        // Currently viewed gemstone ID in detail
-    searchQuery: '',            // Active search filter
-    fontSizeIndex: 0,           // 0: Normal, 1: Large, 2: Extra Large
+    gems: [],                         // All 73 gemstone objects
+    favoritePassages: new Map(),      // Map<"gemId:origIdx", timestamp>
+    memorizedPassages: new Set(),     // Set<"gemId:origIdx">
+    currentView: 'home',              // 'home' | 'favourites' | 'howTo' | 'detail'
+    previousView: 'home',             // For context-aware Back navigation
+    selectedGemId: null,              // Currently viewed gemstone ID in detail
+    searchQuery: '',                  // Active search filter
+    fontSizeIndex: 0,                 // 0: Normal, 1: Large, 2: Extra Large
     fontSizeScales: [
-      { size: '1.15rem', label: 'Aa' },
-      { size: '1.32rem', label: 'Aa+' },
-      { size: '1.5rem', label: 'Aa++' }
+      { size: '1.06rem', label: 'Aa' },
+      { size: '1.22rem', label: 'Aa+' },
+      { size: '1.38rem', label: 'Aa++' }
     ]
   };
 
   // LocalStorage Keys
-  const STORAGE_KEY_FAVS = 'identity_gems_favorites_v1';
+  const STORAGE_KEY_FAV_PASSAGES = 'identity_gems_fav_passages_v2';
+  const STORAGE_KEY_MEMO_PASSAGES = 'identity_gems_memo_passages_v1';
   const STORAGE_KEY_FONT = 'identity_gems_font_size_v1';
 
   // DOM Elements Cache
@@ -36,10 +38,13 @@
     viewFavourites: document.getElementById('viewFavourites'),
     viewHowToUse: document.getElementById('viewHowToUse'),
     viewDetail: document.getElementById('viewDetail'),
-    
+
     // Header & Global Nav
     brandButton: document.getElementById('brandButton'),
     btnHowToUse: document.getElementById('btnHowToUse'),
+    howToBtnText: document.getElementById('howToBtnText'),
+    iconHowToQuestion: document.getElementById('iconHowToQuestion'),
+    iconHowToBack: document.getElementById('iconHowToBack'),
     btnFavourites: document.getElementById('btnFavourites'),
     favCountBadge: document.getElementById('favCountBadge'),
 
@@ -51,21 +56,19 @@
     noResultsState: document.getElementById('noResultsState'),
     btnResetSearch: document.getElementById('btnResetSearch'),
 
-    // Favourites Screen
-    favouritesGrid: document.getElementById('favouritesGrid'),
+    // Favourites Screen (Saved Passages)
+    favouritesList: document.getElementById('favouritesList'),
     noFavouritesState: document.getElementById('noFavouritesState'),
     btnBackFromFav: document.getElementById('btnBackFromFav'),
     favSubpageCount: document.getElementById('favSubpageCount'),
     btnBrowseAllFromFav: document.getElementById('btnBrowseAllFromFav'),
 
     // How to Use Screen
-    btnBackFromHowTo: document.getElementById('btnBackFromHowTo'),
     btnStartUsingApp: document.getElementById('btnStartUsingApp'),
 
     // Detail Screen
     btnBackFromDetail: document.getElementById('btnBackFromDetail'),
     detailBackLabel: document.getElementById('detailBackLabel'),
-    btnFavDetail: document.getElementById('btnFavDetail'),
     btnShareDetail: document.getElementById('btnShareDetail'),
     btnToggleFontSize: document.getElementById('btnToggleFontSize'),
     detailGemImage: document.getElementById('detailGemImage'),
@@ -83,7 +86,7 @@
   };
 
   // ==========================================================================
-  // 2. INITIALIZATION
+  // 2. INITIALIZATION & STORAGE
   // ==========================================================================
   function init() {
     loadSavedPreferences();
@@ -93,24 +96,42 @@
     registerServiceWorker();
   }
 
-  // Load favorites & font preferences from localStorage
+  function makePassageKey(gemId, origIndex) {
+    return `${gemId}:${origIndex}`;
+  }
+
   function loadSavedPreferences() {
     try {
-      const savedFavs = localStorage.getItem(STORAGE_KEY_FAVS);
+      const savedFavs = localStorage.getItem(STORAGE_KEY_FAV_PASSAGES);
       if (savedFavs) {
         const parsed = JSON.parse(savedFavs);
         if (Array.isArray(parsed)) {
-          state.favorites = new Set(parsed);
+          state.favoritePassages = new Map(parsed);
         }
       }
     } catch (e) {
-      console.warn('Could not read favorites from localStorage:', e);
+      console.warn('Could not read favourite passages from localStorage:', e);
+    }
+
+    try {
+      const savedMemo = localStorage.getItem(STORAGE_KEY_MEMO_PASSAGES);
+      if (savedMemo) {
+        const parsed = JSON.parse(savedMemo);
+        if (Array.isArray(parsed)) {
+          state.memorizedPassages = new Set(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn('Could not read memorized passages from localStorage:', e);
     }
 
     try {
       const savedFont = localStorage.getItem(STORAGE_KEY_FONT);
       if (savedFont !== null) {
         state.fontSizeIndex = parseInt(savedFont, 10) || 0;
+        if (state.fontSizeIndex < 0 || state.fontSizeIndex >= state.fontSizeScales.length) {
+          state.fontSizeIndex = 0;
+        }
         applyFontSize();
       }
     } catch (e) {
@@ -120,20 +141,51 @@
     updateFavoritesBadge();
   }
 
-  // Load dataset (from preloaded window.GEMS_DATA or fallback fetch)
+  function saveFavoritePassages() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_FAV_PASSAGES,
+        JSON.stringify(Array.from(state.favoritePassages.entries()))
+      );
+    } catch (e) {
+      console.warn('Could not save favourite passages:', e);
+    }
+    updateFavoritesBadge();
+  }
+
+  function saveMemorizedPassages() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_MEMO_PASSAGES,
+        JSON.stringify(Array.from(state.memorizedPassages))
+      );
+    } catch (e) {
+      console.warn('Could not save memorized passages:', e);
+    }
+  }
+
+  function updateFavoritesBadge() {
+    const count = state.favoritePassages.size;
+    if (el.favCountBadge) {
+      el.favCountBadge.textContent = count;
+    }
+    if (el.favSubpageCount) {
+      el.favSubpageCount.textContent = count === 1 ? '1 passage marked' : `${count} passages marked`;
+    }
+  }
+
   function loadGemsData() {
     if (typeof GEMS_DATA !== 'undefined' && Array.isArray(GEMS_DATA) && GEMS_DATA.length > 0) {
       state.gems = GEMS_DATA;
-      renderHomeGrid();
+      refreshActiveView();
       return;
     }
 
-    // Fallback: fetch JSON if script tag did not execute (e.g., local server testing)
     fetch('gems_data.json')
       .then(res => res.json())
       .then(data => {
         state.gems = data;
-        renderHomeGrid();
+        refreshActiveView();
       })
       .catch(err => {
         console.error('Failed to load gemstones dataset:', err);
@@ -141,31 +193,46 @@
       });
   }
 
-  // Save favorites to localStorage
-  function saveFavorites() {
-    try {
-      localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(Array.from(state.favorites)));
-    } catch (e) {
-      console.warn('Could not save favorites to localStorage:', e);
+  function refreshActiveView() {
+    if (state.currentView === 'home') {
+      renderHomeGrid();
+    } else if (state.currentView === 'favourites') {
+      renderFavouritesView();
+    } else if (state.currentView === 'detail' && state.selectedGemId) {
+      renderDetailView(state.selectedGemId);
     }
-    updateFavoritesBadge();
-  }
-
-  // Update badge count in header
-  function updateFavoritesBadge() {
-    const count = state.favorites.size;
-    el.favCountBadge.textContent = count;
-    el.favSubpageCount.textContent = count === 1 ? '1 gem marked' : `${count} gems marked`;
   }
 
   // ==========================================================================
   // 3. NAVIGATION & VIEW SWITCHING
   // ==========================================================================
+  function updateHowToHeaderButton(viewName) {
+    const isHowTo = viewName === 'howTo';
+    if (isHowTo) {
+      el.howToBtnText.textContent = 'Back to All';
+      el.iconHowToQuestion.classList.add('hidden');
+      el.iconHowToBack.classList.remove('hidden');
+      el.btnHowToUse.classList.add('is-back-mode');
+      el.btnHowToUse.setAttribute('title', 'Back to All Gemstones');
+      el.btnHowToUse.setAttribute('aria-label', 'Back to All Gemstones');
+    } else {
+      el.howToBtnText.textContent = 'How to Use';
+      el.iconHowToQuestion.classList.remove('hidden');
+      el.iconHowToBack.classList.add('hidden');
+      el.btnHowToUse.classList.remove('is-back-mode');
+      el.btnHowToUse.setAttribute('title', 'How to use this app');
+      el.btnHowToUse.setAttribute('aria-label', 'How to use this app');
+    }
+  }
+
   function navigateTo(viewName, gemId = null, pushHistory = true) {
     if (state.currentView !== viewName) {
       state.previousView = state.currentView;
     }
     state.currentView = viewName;
+
+    // Update header How to Use <-> Back to All button state
+    updateHowToHeaderButton(viewName);
 
     // Hide all views
     el.viewHome.classList.add('hidden');
@@ -176,7 +243,6 @@
     // Scroll back to top
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    // Show selected view
     switch (viewName) {
       case 'home':
         el.viewHome.classList.remove('hidden');
@@ -186,7 +252,7 @@
 
       case 'favourites':
         el.viewFavourites.classList.remove('hidden');
-        renderFavouritesGrid();
+        renderFavouritesView();
         if (pushHistory) history.pushState({ view: 'favourites' }, '', '#favourites');
         break;
 
@@ -206,13 +272,11 @@
     }
   }
 
-  // Setup Browser History / Back Button Support
   function setupRouting() {
     window.addEventListener('popstate', (e) => {
       if (e.state && e.state.view) {
         navigateTo(e.state.view, e.state.id || null, false);
       } else {
-        // Parse hash on direct page load
         parseUrlHash();
       }
     });
@@ -239,7 +303,7 @@
   }
 
   // ==========================================================================
-  // 4. RENDERING: HOME SCREEN (3-ACROSS GRID)
+  // 4. RENDERING: HOME SCREEN (3-ACROSS GRID, NO CARD FAVOURITES OR VERSE COUNT)
   // ==========================================================================
   function renderHomeGrid() {
     if (!state.gems.length) return;
@@ -250,17 +314,16 @@
     if (query) {
       filtered = state.gems.filter(gem => {
         const stmt = (gem.statement || '').toLowerCase();
+        const fullConcept = `i am ${stmt}`;
         const decl = (gem.declaration || '').toLowerCase();
         const stone = (gem.stone || '').toLowerCase();
-        
-        // Match statement words or gemstone name
-        if (stmt.includes(query) || decl.includes(query) || stone.includes(query)) {
+
+        if (stmt.includes(query) || fullConcept.includes(query) || decl.includes(query) || stone.includes(query)) {
           return true;
         }
 
-        // Deep search into verses if query length >= 3
         if (query.length >= 3 && gem.verses) {
-          return gem.verses.some(v => 
+          return gem.verses.some(v =>
             (v.reference && v.reference.toLowerCase().includes(query)) ||
             (v.text && v.text.toLowerCase().includes(query))
           );
@@ -270,7 +333,6 @@
       });
     }
 
-    // Update count text
     if (query) {
       el.resultsCountText.textContent = `${filtered.length} found for "${state.searchQuery}"`;
       el.searchClearBtn.classList.add('active');
@@ -279,7 +341,6 @@
       el.searchClearBtn.classList.remove('active');
     }
 
-    // Empty state handling
     if (filtered.length === 0) {
       el.gemstonesGrid.innerHTML = '';
       el.noResultsState.classList.remove('hidden');
@@ -287,7 +348,6 @@
     }
     el.noResultsState.classList.add('hidden');
 
-    // Build grid DOM
     el.gemstonesGrid.innerHTML = '';
     const fragment = document.createDocumentFragment();
 
@@ -299,77 +359,39 @@
     el.gemstonesGrid.appendChild(fragment);
   }
 
-  // ==========================================================================
-  // 5. RENDERING: FAVOURITES SCREEN
-  // ==========================================================================
-  function renderFavouritesGrid() {
-    const favGems = state.gems.filter(gem => state.favorites.has(gem.id));
-
-    if (favGems.length === 0) {
-      el.favouritesGrid.innerHTML = '';
-      el.noFavouritesState.classList.remove('hidden');
-      return;
-    }
-
-    el.noFavouritesState.classList.add('hidden');
-    el.favouritesGrid.innerHTML = '';
-    const fragment = document.createDocumentFragment();
-
-    favGems.forEach(gem => {
-      const card = createGemstoneCard(gem, true);
-      fragment.appendChild(card);
-    });
-
-    el.favouritesGrid.appendChild(fragment);
+  function getCleanConceptName(statement) {
+    if (!statement) return '';
+    return statement.replace(/^I\s+am\s+/i, '').trim();
   }
 
-  // ==========================================================================
-  // 6. CARD COMPONENT FACTORY WITH LONG-PRESS & HEART TOGGLE
-  // ==========================================================================
-  function createGemstoneCard(gem, isFromFavView = false) {
+  function createGemstoneCard(gem) {
     const card = document.createElement('div');
     card.className = 'gem-card';
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `${gem.statement}, paired with ${gem.stone}. Click to view scriptures.`);
+    const cleanConcept = getCleanConceptName(gem.statement);
+    card.setAttribute('aria-label', `I am ${cleanConcept}, paired with ${gem.stone}. Tap to view scriptures.`);
     card.dataset.id = gem.id;
 
-    const isFav = state.favorites.has(gem.id);
-
     card.innerHTML = `
-      <button type="button" class="card-fav-btn ${isFav ? 'is-fav' : ''}" 
-        aria-label="${isFav ? 'Remove from favourites' : 'Add to favourites'}" 
-        title="${isFav ? 'Remove from favourites' : 'Mark as favourite'}">
-        <svg viewBox="0 0 24 24">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-        </svg>
-      </button>
-
       <div class="gem-frame">
-        <img class="gem-img" src="${gem.imagePath || ('assets/gems/gem-' + gem.id + '.png')}" 
-             alt="${gem.stone}" loading="lazy">
+        <img class="gem-img" src="${gem.imagePath || ('assets/gems/gem-' + gem.id + '.png')}"
+             alt="${escapeHtml(gem.stone)}" loading="lazy">
       </div>
 
       <div class="gem-info">
+        <span class="gem-statement">
+          <span class="gem-iam-line">I am</span>
+          <span class="gem-concept-line">${escapeHtml(cleanConcept)}</span>
+        </span>
         <span class="gem-stone-name">${escapeHtml(gem.stone)}</span>
-        <span class="gem-statement">${escapeHtml(gem.statement)}</span>
-        <span class="gem-verse-badge">${gem.verseCount || (gem.verses ? gem.verses.length : 0)} verses</span>
       </div>
     `;
 
-    // Heart Button Click
-    const favBtn = card.querySelector('.card-fav-btn');
-    favBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleFavorite(gem.id);
-    });
-
-    // Tap / Click Handler to open Detail
     card.addEventListener('click', () => {
       navigateTo('detail', gem.id);
     });
 
-    // Keyboard support (Enter or Space)
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -377,186 +399,230 @@
       }
     });
 
-    // Long-Press Handling for Touch & Mouse
-    setupLongPress(card, gem.id);
-
     return card;
   }
 
-  // Setup Long-Press gesture (450ms hold triggers favourite toggle)
-  function setupLongPress(cardElement, gemId) {
-    let pressTimer = null;
-    let isLongPress = false;
-    let startX = 0;
-    let startY = 0;
+  // ==========================================================================
+  // 5. PASSAGE FAVOURITES & MEMORIZATION TOGGLES
+  // ==========================================================================
+  function togglePassageFavorite(gemId, origIndex, reference) {
+    const key = makePassageKey(gemId, origIndex);
+    const wasFav = state.favoritePassages.has(key);
 
-    const startPress = (x, y) => {
-      isLongPress = false;
-      startX = x;
-      startY = y;
-      cardElement.classList.add('long-pressing');
-
-      pressTimer = setTimeout(() => {
-        isLongPress = true;
-        cardElement.classList.remove('long-pressing');
-        // Trigger haptic vibration if supported on phone
-        if (navigator.vibrate) {
-          navigator.vibrate([35]);
-        }
-        toggleFavorite(gemId);
-      }, 450);
-    };
-
-    const cancelPress = () => {
-      clearTimeout(pressTimer);
-      cardElement.classList.remove('long-pressing');
-    };
-
-    // Touch events for mobile phones
-    cardElement.addEventListener('touchstart', (e) => {
-      const touch = e.touches[0];
-      startPress(touch.clientX, touch.clientY);
-    }, { passive: true });
-
-    cardElement.addEventListener('touchmove', (e) => {
-      if (!pressTimer) return;
-      const touch = e.touches[0];
-      const deltaX = Math.abs(touch.clientX - startX);
-      const deltaY = Math.abs(touch.clientY - startY);
-      if (deltaX > 10 || deltaY > 10) {
-        cancelPress();
-      }
-    }, { passive: true });
-
-    cardElement.addEventListener('touchend', (e) => {
-      if (isLongPress) {
-        e.preventDefault(); // Prevent accidental detail opening
-      }
-      cancelPress();
-    });
-
-    cardElement.addEventListener('touchcancel', cancelPress);
-
-    // Mouse events for desktop/laptop preview
-    cardElement.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return; // Left click only
-      startPress(e.clientX, e.clientY);
-    });
-
-    cardElement.addEventListener('mousemove', (e) => {
-      if (!pressTimer) return;
-      const deltaX = Math.abs(e.clientX - startX);
-      const deltaY = Math.abs(e.clientY - startY);
-      if (deltaX > 10 || deltaY > 10) {
-        cancelPress();
-      }
-    });
-
-    cardElement.addEventListener('mouseup', () => {
-      cancelPress();
-    });
-
-    cardElement.addEventListener('mouseleave', cancelPress);
-  }
-
-  // Toggle Favorite
-  function toggleFavorite(gemId) {
-    const isFav = state.favorites.has(gemId);
-    const gem = state.gems.find(g => g.id === gemId);
-    const gemName = gem ? gem.stone : 'Gemstone';
-
-    if (isFav) {
-      state.favorites.delete(gemId);
-      showToast(`Removed ${gemName} from favourites`);
+    if (wasFav) {
+      state.favoritePassages.delete(key);
+      showToast(`Returned ${reference} to original Bible order`);
     } else {
-      state.favorites.add(gemId);
-      showToast(`Added ${gemName} to favourites ❤️`);
+      state.favoritePassages.set(key, Date.now());
+      showToast(`Moved ${reference} to top of list ❤️`);
     }
 
-    saveFavorites();
+    saveFavoritePassages();
 
-    // Re-render cards currently visible to update heart icons
-    if (state.currentView === 'home') {
-      updateCardHeart(gemId, !isFav);
-    } else if (state.currentView === 'favourites') {
-      renderFavouritesGrid();
-    }
-
-    // If currently in detail view, update detail favorite heart
     if (state.currentView === 'detail' && state.selectedGemId === gemId) {
-      updateDetailFavButton(!isFav);
+      renderDetailVersesList(gemId);
+    } else if (state.currentView === 'favourites') {
+      renderFavouritesView();
     }
   }
 
-  function updateCardHeart(gemId, isFav) {
-    const card = document.querySelector(`.gem-card[data-id="${gemId}"]`);
-    if (card) {
-      const btn = card.querySelector('.card-fav-btn');
-      if (btn) {
-        btn.classList.toggle('is-fav', isFav);
-        btn.setAttribute('aria-label', isFav ? 'Remove from favourites' : 'Add to favourites');
-      }
-    }
-  }
+  function togglePassageMemorized(gemId, origIndex, reference, btnElement) {
+    const key = makePassageKey(gemId, origIndex);
+    const wasMemo = state.memorizedPassages.has(key);
 
-  function updateDetailFavButton(isFav) {
-    el.btnFavDetail.classList.toggle('is-fav', isFav);
-    el.btnFavDetail.setAttribute('title', isFav ? 'Remove from favourites' : 'Mark as favourite');
+    if (wasMemo) {
+      state.memorizedPassages.delete(key);
+      showToast(`Unmarked ${reference} as memorized`);
+    } else {
+      state.memorizedPassages.add(key);
+      showToast(`Marked ${reference} as memorized ✓✓`);
+    }
+
+    saveMemorizedPassages();
+
+    if (btnElement) {
+      const nowMemo = !wasMemo;
+      btnElement.classList.toggle('is-memorized', nowMemo);
+      btnElement.setAttribute('title', nowMemo ? 'Memorized (tap to unmark)' : 'Mark as memorized');
+      btnElement.setAttribute('aria-label', nowMemo ? 'Unmark as memorized' : 'Mark as memorized');
+      btnElement.setAttribute('aria-pressed', nowMemo ? 'true' : 'false');
+    }
   }
 
   // ==========================================================================
-  // 7. RENDERING: DETAIL VIEW (SCRIPTURE VERSES)
+  // 6. SCRIPTURE VERSE FORMATTING (SUPERSCRIPT VERSE NUMBERS)
+  // ==========================================================================
+  function formatVerseHtml(rawText) {
+    if (!rawText || !rawText.trim()) {
+      return '<span class="verse-empty-note">Read this passage in your Bible.</span>';
+    }
+
+    const escaped = escapeHtml(rawText);
+
+    // Format inline Bible verse numbers as small superscripts raised higher on the line
+    return escaped.replace(
+      /(^|\n|[.,;:?!—–\-”"’'\)]|\&#039;|&quot;)([ \t]*)(\d{1,3})(?=(?:[ \t]+|[A-Za-z“‘]|&quot;|\&#039;))([ \t]*)/g,
+      (match, prefix, spaceBefore, numStr, spaceAfter, offset, fullStr) => {
+        const num = parseInt(numStr, 10);
+        if (num < 1 || num > 176) return match;
+
+        const afterIdx = offset + match.length;
+        const tail = fullStr.slice(afterIdx, afterIdx + 18);
+
+        // Do not superscript prose measurements/quantities (e.g., "12,000 stadia", "144 cubits")
+        if (
+          /^,\d{3}\b/.test(tail) ||
+          /^(?:cubits?|stadia|thousand|hundred|years?|days?|months?|hours?|men|folds?)\b/i.test(tail)
+        ) {
+          return match;
+        }
+
+        const cleanSpaceBefore = (prefix === '' || prefix === '\n') ? '' : ' ';
+        return `${prefix}${cleanSpaceBefore}<sup class="verse-num">${numStr}</sup>`;
+      }
+    );
+  }
+
+  function createVerseCard(gem, verseObj, origIndex, options = {}) {
+    const key = makePassageKey(gem.id, origIndex);
+    const isFav = state.favoritePassages.has(key);
+    const isMemo = state.memorizedPassages.has(key);
+
+    const verseCard = document.createElement('article');
+    verseCard.className = `verse-card${isFav ? ' is-fav-passage' : ''}`;
+    verseCard.dataset.passageKey = key;
+
+    const cleanConcept = getCleanConceptName(gem.statement);
+    const sourceChipHtml = options.showGemSource
+      ? `<button type="button" class="fav-gem-source-btn" title="Open ${escapeHtml(gem.stone)}">
+           <img src="${gem.imagePath || ('assets/gems/gem-' + gem.id + '.png')}" alt="" class="fav-gem-thumb">
+           <span>I am ${escapeHtml(cleanConcept)} • ${escapeHtml(gem.stone)}</span>
+         </button>`
+      : '';
+
+    verseCard.innerHTML = `
+      ${sourceChipHtml}
+      <header class="verse-header">
+        <span class="verse-ref-badge">${escapeHtml(verseObj.reference)}</span>
+        <div class="verse-header-actions">
+          <button type="button"
+            class="btn-passage-icon btn-memo-verse ${isMemo ? 'is-memorized' : ''}"
+            title="${isMemo ? 'Memorized (tap to unmark)' : 'Mark as memorized'}"
+            aria-label="${isMemo ? 'Unmark as memorized' : 'Mark as memorized'}"
+            aria-pressed="${isMemo ? 'true' : 'false'}">
+            <svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2.5 11.5 7.5 17 17.5 4.5"></polyline>
+              <polyline points="12.5 14 15.8 17.5 25.5 6.5"></polyline>
+            </svg>
+          </button>
+          <button type="button"
+            class="btn-passage-icon btn-fav-verse ${isFav ? 'is-fav' : ''}"
+            title="${isFav ? 'Remove favourite (return to Bible order)' : 'Mark as favourite (move to top)'}"
+            aria-label="${isFav ? 'Remove favourite' : 'Mark as favourite'}"
+            aria-pressed="${isFav ? 'true' : 'false'}">
+            <svg viewBox="0 0 24 24" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div class="verse-text-content">${formatVerseHtml(verseObj.text)}</div>
+      <footer class="verse-footer">
+        <button type="button" class="btn-copy-verse" title="Copy verse to clipboard" aria-label="Copy verse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy</span>
+        </button>
+      </footer>
+    `;
+
+    if (options.showGemSource) {
+      const sourceBtn = verseCard.querySelector('.fav-gem-source-btn');
+      if (sourceBtn) {
+        sourceBtn.addEventListener('click', () => navigateTo('detail', gem.id));
+      }
+    }
+
+    const memoBtn = verseCard.querySelector('.btn-memo-verse');
+    memoBtn.addEventListener('click', () => {
+      togglePassageMemorized(gem.id, origIndex, verseObj.reference, memoBtn);
+    });
+
+    const favBtn = verseCard.querySelector('.btn-fav-verse');
+    favBtn.addEventListener('click', () => {
+      togglePassageFavorite(gem.id, origIndex, verseObj.reference);
+    });
+
+    const copyBtn = verseCard.querySelector('.btn-copy-verse');
+    copyBtn.addEventListener('click', () => {
+      const bodyText = verseObj.text ? `\n\n"${verseObj.text}"` : '';
+      const textToCopy = `${verseObj.reference}${bodyText}\n\n— Gems of Identity in Christ: I am ${cleanConcept} (${gem.stone})`;
+      copyToClipboard(textToCopy, `Copied ${verseObj.reference} to clipboard`);
+    });
+
+    return verseCard;
+  }
+
+  // ==========================================================================
+  // 7. RENDERING: DETAIL VIEW (STICKY COMPACT HERO + REORDERABLE PASSAGES)
   // ==========================================================================
   function renderDetailView(gemId) {
     const gem = state.gems.find(g => g.id === gemId);
     if (!gem) return;
 
-    // Set back button label based on where user came from
     el.detailBackLabel.textContent = state.previousView === 'favourites' ? 'Favourites' : 'All Gems';
 
-    // Update Hero elements
     el.detailGemImage.src = gem.imagePath || `assets/gems/gem-${gem.id}.png`;
     el.detailGemImage.alt = gem.stone;
     el.detailStoneBadge.textContent = `#${gem.id} • ${gem.stone}`;
-    el.detailDeclaration.textContent = gem.declaration || `I am ${gem.statement}`;
-    
+    el.detailDeclaration.textContent = gem.declaration || `I am ${getCleanConceptName(gem.statement)}`;
+
     const count = gem.verses ? gem.verses.length : 0;
     el.detailVerseCount.textContent = count === 1 ? '1 Scripture Passage' : `${count} Scripture Passages`;
 
-    // Update favorite heart button
-    const isFav = state.favorites.has(gem.id);
-    updateDetailFavButton(isFav);
+    renderDetailVersesList(gem.id);
+    setupAdjacentNavigation(gem.id);
+  }
 
-    // Populate Verses
+  function renderDetailVersesList(gemId) {
+    const gem = state.gems.find(g => g.id === gemId);
+    if (!gem) return;
+
     el.versesContainer.innerHTML = '';
     const fragment = document.createDocumentFragment();
 
     if (gem.verses && gem.verses.length > 0) {
-      gem.verses.forEach((v, index) => {
-        const verseCard = document.createElement('article');
-        verseCard.className = 'verse-card';
-        verseCard.innerHTML = `
-          <header class="verse-header">
-            <span class="verse-ref-badge">${escapeHtml(v.reference)}</span>
-            <button type="button" class="btn-copy-verse" title="Copy verse to clipboard" aria-label="Copy verse">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Copy</span>
-            </button>
-          </header>
-          <div class="verse-text-content">${escapeHtml(v.text)}</div>
-        `;
+      // Tag each passage with its original Bible order index
+      const indexedVerses = gem.verses.map((v, origIndex) => {
+        const key = makePassageKey(gem.id, origIndex);
+        const favTimestamp = state.favoritePassages.has(key)
+          ? state.favoritePassages.get(key)
+          : null;
+        return { verse: v, origIndex, isFav: favTimestamp !== null, favTimestamp };
+      });
 
-        // Copy button event
-        const copyBtn = verseCard.querySelector('.btn-copy-verse');
-        copyBtn.addEventListener('click', () => {
-          const textToCopy = `${v.reference}\n\n"${v.text}"\n\n— Identity Gem: ${gem.statement} (${gem.stone})`;
-          copyToClipboard(textToCopy, `Copied ${v.reference} to clipboard`);
-        });
+      // Sort: Favourited passages move to the top (most recently pressed at very top);
+      // Unfavourited passages stay in strict original Bible order (origIndex ascending).
+      indexedVerses.sort((a, b) => {
+        if (a.isFav && !b.isFav) return -1;
+        if (!a.isFav && b.isFav) return 1;
+        if (a.isFav && b.isFav) return b.favTimestamp - a.favTimestamp;
+        return a.origIndex - b.origIndex;
+      });
 
-        fragment.appendChild(verseCard);
+      indexedVerses.forEach(item => {
+        // Show section heading (e.g. Armor of God sections) when in normal Bible order
+        if (!item.isFav && item.verse.section) {
+          const secEl = document.createElement('div');
+          secEl.className = 'verse-section-heading';
+          secEl.textContent = item.verse.section;
+          fragment.appendChild(secEl);
+        }
+
+        const card = createVerseCard(gem, item.verse, item.origIndex);
+        fragment.appendChild(card);
       });
     } else {
       const emptyMsg = document.createElement('div');
@@ -566,9 +632,6 @@
     }
 
     el.versesContainer.appendChild(fragment);
-
-    // Adjacent Gem Navigation (Prev / Next)
-    setupAdjacentNavigation(gem.id);
   }
 
   function setupAdjacentNavigation(currentId) {
@@ -589,7 +652,48 @@
     }
   }
 
-  // Toggle Font Size in Detail View
+  // ==========================================================================
+  // 8. RENDERING: FAVOURITES VIEW (SAVED PASSAGES ACROSS ALL GEMS)
+  // ==========================================================================
+  function renderFavouritesView() {
+    updateFavoritesBadge();
+    if (!state.gems.length) return;
+
+    const entries = Array.from(state.favoritePassages.entries())
+      .sort((a, b) => b[1] - a[1]); // Newest favourites at top
+
+    const validItems = [];
+    entries.forEach(([key]) => {
+      const parts = key.split(':');
+      const gemId = parseInt(parts[0], 10);
+      const origIndex = parseInt(parts[1], 10);
+      const gem = state.gems.find(g => g.id === gemId);
+      if (gem && gem.verses && gem.verses[origIndex]) {
+        validItems.push({ gem, verse: gem.verses[origIndex], origIndex });
+      }
+    });
+
+    if (validItems.length === 0) {
+      el.favouritesList.innerHTML = '';
+      el.noFavouritesState.classList.remove('hidden');
+      return;
+    }
+
+    el.noFavouritesState.classList.add('hidden');
+    el.favouritesList.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    validItems.forEach(item => {
+      const card = createVerseCard(item.gem, item.verse, item.origIndex, { showGemSource: true });
+      fragment.appendChild(card);
+    });
+
+    el.favouritesList.appendChild(fragment);
+  }
+
+  // ==========================================================================
+  // 9. FONT SIZE & SHARE HELPERS
+  // ==========================================================================
   function cycleFontSize() {
     state.fontSizeIndex = (state.fontSizeIndex + 1) % state.fontSizeScales.length;
     applyFontSize();
@@ -608,21 +712,20 @@
     }
   }
 
-  // Share Identity Statement & Scripture
   function shareCurrentGem() {
     const gem = state.gems.find(g => g.id === state.selectedGemId);
     if (!gem) return;
 
     const firstVerse = gem.verses && gem.verses.length > 0 ? gem.verses[0] : null;
-    let shareText = `💎 Identity Gem #${gem.id}: ${gem.declaration || gem.statement}\nGemstone: ${gem.stone}\n\n`;
-    if (firstVerse) {
+    let shareText = `💎 Gems of Identity in Christ (#${gem.id}): ${gem.declaration || ('I am ' + getCleanConceptName(gem.statement))}\nGemstone: ${gem.stone}\n\n`;
+    if (firstVerse && firstVerse.text) {
       shareText += `"${firstVerse.text}"\n— ${firstVerse.reference}\n\n`;
     }
-    shareText += `From Identity Gems Prayer Ministry.`;
+    shareText += `From Gems of Identity in Christ.`;
 
     if (navigator.share) {
       navigator.share({
-        title: `${gem.statement} - ${gem.stone}`,
+        title: `I am ${getCleanConceptName(gem.statement)} - ${gem.stone}`,
         text: shareText
       }).catch(() => {});
     } else {
@@ -631,19 +734,30 @@
   }
 
   // ==========================================================================
-  // 8. EVENT LISTENERS
+  // 10. EVENT LISTENERS
   // ==========================================================================
   function setupEventListeners() {
-    // Brand header click -> Home
     el.brandButton.addEventListener('click', () => navigateTo('home'));
+    el.brandButton.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navigateTo('home');
+      }
+    });
 
-    // Header buttons
-    el.btnHowToUse.addEventListener('click', () => navigateTo('howTo'));
+    // How to Use button toggles to 'Back to All' when inside How to Use
+    el.btnHowToUse.addEventListener('click', () => {
+      if (state.currentView === 'howTo') {
+        navigateTo('home');
+      } else {
+        navigateTo('howTo');
+      }
+    });
+
     el.btnFavourites.addEventListener('click', () => navigateTo('favourites'));
 
     // Back Buttons
     el.btnBackFromFav.addEventListener('click', () => navigateTo('home'));
-    el.btnBackFromHowTo.addEventListener('click', () => navigateTo('home'));
     el.btnStartUsingApp.addEventListener('click', () => navigateTo('home'));
     el.btnBrowseAllFromFav.addEventListener('click', () => navigateTo('home'));
     el.btnBackFromDetail.addEventListener('click', () => {
@@ -651,12 +765,6 @@
     });
 
     // Detail Action Buttons
-    el.btnFavDetail.addEventListener('click', () => {
-      if (state.selectedGemId) {
-        toggleFavorite(state.selectedGemId);
-      }
-    });
-
     el.btnShareDetail.addEventListener('click', shareCurrentGem);
     el.btnToggleFontSize.addEventListener('click', cycleFontSize);
 
@@ -681,7 +789,7 @@
   }
 
   // ==========================================================================
-  // 9. UTILITIES (TOAST, CLIPBOARD, HTML ESCAPE, SERVICE WORKER)
+  // 11. UTILITIES (TOAST, CLIPBOARD, HTML ESCAPE, SERVICE WORKER)
   // ==========================================================================
   let toastTimer = null;
   function showToast(message) {
@@ -744,7 +852,6 @@
     }
   }
 
-  // Run on DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

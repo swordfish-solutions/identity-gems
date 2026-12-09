@@ -1,11 +1,11 @@
 {
-  "name": "Identity Gems",
+  "name": "Gems of Identity in Christ",
   "short_name": "Identity Gems",
   "description": "Scripture Declarations & Prayer Ministry for Identity in Christ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F8F9FA",
+  "background_color": "#F8FAFC",
   "theme_color": "#FFFFFF",
   "orientation": "portrait",
   "icons": [

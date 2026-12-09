@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+﻿Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $inputDir = Join-Path $PSScriptRoot '..\Input'
 
@@ -38,18 +38,20 @@ for ($i = 1; $i -lt $rows.Count; $i++) {
         }
     }
     $num = [int]$vals[0]
+    $stmt = $vals[1].Trim()
+    # Fix known statement quirks for clean "I am" + Concept Name display
+    if ($stmt -eq 'Resiliant') { $stmt = 'Resilient' }
+    if ($stmt -match '^I am\s+(.+)$') { $stmt = $Matches[1].Trim() }
     $excelItems[$num] = @{
-        Statement = $vals[1].Trim()
+        Statement = $stmt
         Stone = $vals[2].Trim()
     }
 }
 
 # Image matching map for 1..73
-# All 71 gemstone image files
 $imgFiles = Get-ChildItem -Path (Join-Path $inputDir 'Identity Gem images\*.*') | Where-Object { $_.Name -notlike "0 *" }
 
 function Get-GemImage($num, $statement, $stone) {
-    # Exact overrides where names differ or duplicate stones
     switch ($num) {
         5  { return "Forgiven to Forgive - Fluorite .png" }
         60 { return "Forgiven to Forgive - Fluorite .png" }
@@ -91,7 +93,6 @@ function Get-GemImage($num, $statement, $stone) {
         18 { return "Dead to Sin - Smoky Quartz.jpg" }
     }
 
-    # Default fallback: match by stone name
     $stoneClean = ($stone -replace "[^a-zA-Z]", "").ToLower()
     foreach ($img in $imgFiles) {
         $baseClean = ($img.BaseName -replace "[^a-zA-Z]", "").ToLower()
@@ -100,7 +101,6 @@ function Get-GemImage($num, $statement, $stone) {
         }
     }
 
-    # Fallback match by statement
     $stmtClean = ($statement -replace "[^a-zA-Z]", "").ToLower()
     foreach ($img in $imgFiles) {
         $baseClean = ($img.BaseName -replace "[^a-zA-Z]", "").ToLower()
@@ -112,7 +112,70 @@ function Get-GemImage($num, $statement, $stone) {
     return "0 Main menu stone.jpg"
 }
 
-$bibleRegex = '^(?:[1-3]\s+)?(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song\s+of\s+(?:Solomon|Songs)|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation)\b'
+function Normalize-BookRef($refStr) {
+    $r = $refStr.Trim()
+    # Normalize Roman numeral book prefixes
+    $r = $r -replace '^III\s+', '3 '
+    $r = $r -replace '^II\s+', '2 '
+    $r = $r -replace '^I\s+(?=Samuel|Kings|Chronicles|Corinthians|Thessalonians|Timothy|Peter|John)', '1 '
+    # Normalize common typos / abbreviations in source docs
+    $r = $r -replace '^Jeremiah(\d)', 'Jeremiah $1'
+    $r = $r -replace '^Ephesian\b', 'Ephesians'
+    $r = $r -replace '^Ezekial\b', 'Ezekiel'
+    $r = $r -replace '^Habakuk\b', 'Habakkuk'
+    $r = $r -replace '^Revelations\b', 'Revelation'
+    $r = $r -replace '^Matt\b(?!hew)', 'Matthew'
+    $r = $r -replace '^Psalms\b', 'Psalm'
+    # Clean extra spaces around colon/dash
+    $r = $r -replace ':\s+', ':'
+    $r = $r -replace '\s{2,}', ' '
+    return $r.Trim()
+}
+
+function Clean-ScriptureText($t) {
+    if (-not $t) { return "" }
+    # Remove ESV copy-paste footnote markers like [a], [c], [d], [e]
+    $t = $t -replace '\[[a-z]\]', ''
+    # Collapse excessive spaces inside a line (keep newlines)
+    $t = ($t -split "`n" | ForEach-Object { ($_ -replace '[ \t]{2,}', ' ').Trim() }) -join "`n"
+    return $t.Trim()
+}
+
+# Comprehensive Bible reference regex (requires chapter number!)
+$bookPattern = '(?:(?:[1-3]|I{1,3})\s+)?(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs?|Ecclesiastes|Song\s+of\s+(?:Solomon|Songs)|Isaiah|Jeremiah|Lamentations|Ezekiel|Ezekial|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habak+uk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Matt|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians?|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelations?)'
+
+# Match Book + Chapter (+ optional :verses, multi-chapter ranges, verse letter a/b, parenthetical cross-ref)
+$refRegex = "^(?<ref>$bookPattern\s*\d+(?:\s*:\s*\d+[ab]?(?:\s*[-–—]\s*\d+(?:\s*:\s*\d+)?[ab]?)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)?(?:\s*[-–—]\s*\d+\s*:\s*\d+(?:\s*[-–—]\s*\d+)?)?(?:\s*\([^)]+\))?)(?<rest>.*)$"
+
+# Known section headers inside documents (so they don't get glued to end of previous verse)
+$sectionHeaders = @{
+    'Belt of Truth' = 'Belt of Truth'
+    'Breastplate of Righteousness' = 'Breastplate of Righteousness'
+    'Shoes of the Gospel of Peace' = 'Shoes of the Gospel of Peace'
+    'Sheild of Faith' = 'Shield of Faith'
+    'Shield of Faith' = 'Shield of Faith'
+    'Helmet of Salvation' = 'Helmet of Salvation'
+    'Sword of the Spirit' = 'Sword of the Spirit'
+    'HEBREWS verses about Jesus being our High Priest…' = 'Hebrews Verses About Jesus Being Our High Priest'
+    'HEBREWS verses about Jesus being our High Priest...' = 'Hebrews Verses About Jesus Being Our High Priest'
+}
+
+# Known short descriptive passage titles that appear on the same line as a reference (text follows on next line)
+function Is-ShortPassageTitle($rest, $hasNextVerseLine) {
+    if (-not $hasNextVerseLine) { return $false }
+    if ($rest.Length -gt 65) { return $false }
+    # If it ends with ? or ! or contains quotes or verse numbers or semicolons, it's verse text
+    if ($rest -match '[?!;“”"‘’]' -or $rest -match '\b\d+\b') {
+        # Exception: John 17:13 in "The Hight Priestly Prayer - John 17:13"
+        if ($rest -match 'Priestly Prayer') { return $true }
+        return $false
+    }
+    # If it starts with typical scripture sentence starters & is a full clause, treat as verse text
+    if ($rest -match '^(?:For|And|But|Now|Then|When|Therefore|Since|Every|This|Behold|Blessed|Finally|Submit|Indeed|Truly|Though|Because|If|As|In|By|Do|Let|So|O|He|She|They|We|You|I)\s') {
+        return $false
+    }
+    return $true
+}
 
 $docFiles = Get-ChildItem -Path (Join-Path $inputDir 'Identity Gem documents\*.docx') | Sort-Object { [int]($_.Name -split '\.')[0] }
 
@@ -124,6 +187,8 @@ foreach ($doc in $docFiles) {
     $statement = $excelInfo.Statement
     $stone = $excelInfo.Stone
     $imgFile = Get-GemImage $num $statement $stone
+    $ext = [System.IO.Path]::GetExtension($imgFile)
+    $imagePath = "assets/gems/gem-$num$ext"
 
     $zip = [System.IO.Compression.ZipFile]::OpenRead($doc.FullName)
     $entry = $zip.GetEntry('word/document.xml')
@@ -138,46 +203,116 @@ foreach ($doc in $docFiles) {
 
     $lines = @()
     foreach ($p in $paragraphs) {
-        $text = ($p.SelectNodes('.//w:t', $ns) | ForEach-Object { $_.InnerText }) -join ''
-        $text = $text.Replace([string][char]0x00A0, ' ').Replace([string][char]0xFFFD, '').Trim()
-        if ($text) {
-            $lines += $text
+        $sb = New-Object System.Text.StringBuilder
+        foreach ($node in $p.SelectNodes('.//w:t | .//w:br | .//w:tab', $ns)) {
+            if ($node.LocalName -eq 'br') { [void]$sb.Append("`n") }
+            elseif ($node.LocalName -eq 'tab') { [void]$sb.Append(" ") }
+            else { [void]$sb.Append($node.InnerText) }
+        }
+        $raw = $sb.ToString().Replace([string][char]0x00A0, ' ').Replace([string][char]0xFFFD, '')
+        if ($raw -match '(.+\.)(1 Corinthians 6:14)$') {
+            $raw = $Matches[1] + "`n" + $Matches[2]
+        }
+        foreach ($part in ($raw -split "`n")) {
+            $t = $part.Trim()
+            if ($t) { $lines += $t }
         }
     }
 
     $docStatement = if ($lines.Count -gt 0) { $lines[0] } else { $statement }
-    $docStone = if ($lines.Count -gt 1) { $lines[1] } else { $stone }
-
-    # Clean docStatement: remove leading "I am " for clean display, or keep declaration format
-    $declaration = $docStatement
-    if (-not ($declaration -match '^(?:I am|I Am)\b')) {
+    $declaration = $docStatement.Trim()
+    # Fix known declaration quirks
+    if ($num -eq 54) { $declaration = "I am Bearing Fruit / Blooming / Growing" }
+    elseif ($num -eq 62) { $declaration = "I am Obeying / Submitting" }
+    elseif (-not ($declaration -match '^(?:I am|I Am)\b')) {
         $declaration = "I am " + $declaration
     }
 
     $verses = @()
     $currentRef = ""
+    $currentSection = ""
+    $pendingSection = ""
     $currentText = @()
 
     for ($i = 2; $i -lt $lines.Count; $i++) {
         $line = $lines[$i]
-        if ($line -match $bibleRegex) {
+
+        # Check known section header lines
+        if ($sectionHeaders.ContainsKey($line)) {
+            $pendingSection = $sectionHeaders[$line]
+            continue
+        }
+
+        # Special case: Doc 48 "JOB… all of it."
+        if ($line -match '^JOB[….]+') {
             if ($currentRef) {
-                $verses += @{
+                $vObj = [ordered]@{
                     reference = $currentRef
-                    text = ($currentText -join "`n`n")
+                    text = (Clean-ScriptureText ($currentText -join "`n"))
                 }
+                if ($currentSection) { $vObj['section'] = $currentSection }
+                $verses += $vObj
                 $currentText = @()
+                $currentSection = ""
             }
-            $currentRef = $line
+            $currentRef = "Job"
+            $currentText = @("All of it — read the Book of Job.")
+            if ($pendingSection) { $currentSection = $pendingSection; $pendingSection = "" }
+            continue
+        }
+
+        if ($line -match $refRegex) {
+            # Save previous verse
+            if ($currentRef) {
+                $vObj = [ordered]@{
+                    reference = $currentRef
+                    text = (Clean-ScriptureText ($currentText -join "`n"))
+                }
+                if ($currentSection) { $vObj['section'] = $currentSection }
+                $verses += $vObj
+                $currentText = @()
+                $currentSection = ""
+            }
+
+            $rawRef = Normalize-BookRef $Matches['ref']
+            $rest = $Matches['rest'].Trim()
+
+            # Check if next line is non-reference text (i.e. verse body)
+            $hasNextVerseLine = ($i + 1 -lt $lines.Count) -and (-not ($lines[$i+1] -match $refRegex)) -and (-not $sectionHeaders.ContainsKey($lines[$i+1])) -and (-not ($lines[$i+1] -match '^JOB[….]+'))
+
+            if ($rest) {
+                # Special cleanup for John 17:13 title in Doc 71
+                if ($rest -match 'Hight? Priestly Prayer\s*-\s*John 17:13') {
+                    $currentRef = "John 17:13 — The High Priestly Prayer"
+                } elseif (Is-ShortPassageTitle $rest $hasNextVerseLine) {
+                    $currentRef = "$rawRef — $rest"
+                } else {
+                    # Inline verse text on the SAME line as reference!
+                    $currentRef = $rawRef
+                    $currentText += $rest
+                }
+            } else {
+                $currentRef = $rawRef
+            }
+
+            if ($pendingSection) {
+                $currentSection = $pendingSection
+                $pendingSection = ""
+            }
         } else {
-            $currentText += $line
+            if ($currentRef) {
+                $currentText += $line
+            }
         }
     }
+
     if ($currentRef) {
-        $verses += @{
+        $vObj = [ordered]@{
             reference = $currentRef
-            text = ($currentText -join "`n`n")
+            text = (Clean-ScriptureText ($currentText -join "`n"))
         }
+        if ($currentSection) { $vObj['section'] = $currentSection }
+        $verses += $vObj
     }
 
     $gemObj = [ordered]@{
@@ -187,6 +322,7 @@ foreach ($doc in $docFiles) {
         declaration = $declaration
         stone = $stone
         image = $imgFile
+        imagePath = $imagePath
         verseCount = $verses.Count
         verses = $verses
     }
@@ -199,7 +335,6 @@ $json = $allGems | ConvertTo-Json -Depth 5
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText("$PSScriptRoot\gems_data.json", $json, $utf8NoBom)
 
-# Also write as javascript for direct script tag loading (zero-CORS offline safety for file:// URLs!)
-$jsContent = "const GEMS_DATA = " + $json + ";`nif (typeof window !== 'undefined') { window.GEMS_DATA = GEMS_DATA; }`nif (typeof globalThis !== 'undefined') { globalThis.GEMS_DATA = GEMS_DATA; }`nif (typeof module !== 'undefined' && module.exports) { module.exports = GEMS_DATA; }"
+$jsContent = "const GEMS_DATA = " + $json + ";`nif (typeof window !== 'undefined') { window.GEMS_DATA = GEMS_DATA; }`nif (typeof globalThis !== 'undefined') { globalThis.GEMS_DATA = GEMS_DATA; }`nif (typeof module !== 'undefined' && module.exports) { module.exports = GEMS_DATA; }`n"
 [System.IO.File]::WriteAllText("$PSScriptRoot\gems_data.js", $jsContent, $utf8NoBom)
 Write-Output "Written gems_data.json and gems_data.js successfully."

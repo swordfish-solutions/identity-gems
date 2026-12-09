@@ -1,64 +1,78 @@
 /* ==========================================================================
-   IDENTITY GEMS - LIGHT & CLEAN DESIGN SYSTEM
+   GEMS OF IDENTITY IN CHRIST - LIGHT, CLEAN TEAL & BLUE DESIGN SYSTEM
    Optimized for Android & iPhone Mobile Devices + PWA + Offline Use
    ========================================================================== */
 
 :root {
-  /* Color Palette: Light, Clean, Sacred & Elegant */
-  --bg-app: #F8F9FA;
+  /* Color Palette: Light, Clean, Crisp Teal & Sapphire Blue */
+  --bg-app: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-surface-alt: #F1F5F9;
-  --bg-glass: rgba(255, 255, 255, 0.94);
-  
-  --primary-gold: #B8860B;
-  --gold-accent: #D4AF37;
-  --gold-light: #FDF8EE;
-  --gold-border: #E8D7A5;
-  
-  --text-primary: #1E293B;     /* Slate 800 - crisp, high-contrast readability */
-  --text-secondary: #475569;   /* Slate 600 */
+  --bg-glass: rgba(255, 255, 255, 0.95);
+
+  --primary-teal: #0F766E;     /* Deep accessible teal */
+  --teal-dark: #115E59;        /* Darker teal for headings/hover */
+  --teal-accent: #0D9488;      /* Clean vibrant teal */
+  --teal-light: #F0FDFA;       /* Soft airy teal tint */
+  --teal-soft: #CCFBF1;        /* Highlight teal tint */
+  --teal-border: #99F6E4;      /* Crisp light teal border */
+
+  --blue-accent: #0284C7;      /* Sky-sapphire blue */
+  --blue-light: #F0F9FF;
+  --blue-border: #BAE6FD;
+
+  --text-black: #090D16;       /* Rich black for verses & stone names */
+  --text-primary: #0F172A;     /* Slate 900 - high-contrast headings */
+  --text-secondary: #334155;   /* Slate 700 */
   --text-muted: #64748B;       /* Slate 500 */
   --text-light: #94A3B8;       /* Slate 400 */
-  
+
   --border-light: #E2E8F0;
   --border-subtle: #F1F5F9;
-  
+
   --heart-active: #E11D48;     /* Rose Red */
-  --heart-inactive: #CBD5E1;   /* Slate 300 */
-  --heart-bg: rgba(255, 255, 255, 0.88);
-  
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-  --shadow-gem: 0 6px 16px rgba(0, 0, 0, 0.08);
+  --heart-bg-active: #FFF1F2;
+  --heart-border-active: #FECDD3;
+
+  --memo-active: #15A800;      /* Vibrant Green matching Green check mark.png */
+  --memo-bg-active: #DCFCE7;
+  --memo-border-active: #86EFAC;
+
+  --icon-inactive: #94A3B8;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.09);
+  --shadow-gem: 0 4px 12px rgba(15, 23, 42, 0.1);
 
   /* Typography */
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-scripture: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  
+  --font-scripture: 'Lora', Georgia, 'Times New Roman', serif;
+
   /* Text Size Scale (Adjustable via Aa toggle) */
-  --verse-size: 1.15rem;
-  --verse-line-height: 1.68;
-  
+  --verse-size: 1.06rem;
+  --verse-line-height: 1.72;
+
   /* Layout Dimensions */
-  --max-app-width: 680px;      /* Optimal readable width for mobile/tablet */
-  --header-height: 60px;
+  --max-app-width: 680px;
+  --header-height: 64px;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-full: 9999px;
-  
+
   /* Transitions */
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
 }
 
-/* Dark-mode prevention / strict light aesthetic */
+/* Strict light aesthetic regardless of OS dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-app: #F8F9FA;
+    --bg-app: #F8FAFC;
     --bg-surface: #FFFFFF;
-    --text-primary: #1E293B;
+    --text-primary: #0F172A;
+    --text-black: #090D16;
   }
 }
 
@@ -144,62 +158,70 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
+  min-width: 0;
 }
 
+/* Full unclipped shape of the light blue teardrop stone, no circle */
 .brand-gem-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-full);
-  background: var(--gold-light);
-  border: 1.5px solid var(--gold-accent);
+  height: 44px;
+  width: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(184, 134, 11, 0.15);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
   flex-shrink: 0;
 }
 
 .brand-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
 }
 
 .brand-titles {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-title {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
 }
 
 .brand-subtitle {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--primary-gold);
-  letter-spacing: 0.02em;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--primary-teal);
+  letter-spacing: 0.025em;
   text-transform: uppercase;
+  margin-top: 1px;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .nav-btn {
@@ -211,27 +233,59 @@ input {
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-sm);
-}
-
-.nav-btn:hover, .nav-btn:focus-visible {
-  background: var(--gold-light);
-  border-color: var(--gold-border);
-  color: var(--primary-gold);
+  white-space: nowrap;
 }
 
 .nav-btn .icon {
   width: 16px;
   height: 16px;
+  flex-shrink: 0;
+}
+
+/* Bolder, blacker outline & circle around 'How to Use' */
+.nav-btn-howto {
+  border: 2px solid #000000;
+  color: #000000;
+  font-weight: 700;
+  background: #FFFFFF;
+}
+
+.nav-btn-howto .icon {
+  color: #000000;
+  stroke: #000000;
+  stroke-width: 2.5;
+}
+
+.nav-btn-howto:hover,
+.nav-btn-howto:focus-visible {
+  background: var(--teal-light);
+  border-color: #000000;
+  color: #000000;
+}
+
+.nav-btn-howto.is-back-mode {
+  background: var(--teal-light);
+  border: 2px solid var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+.nav-btn-howto.is-back-mode .icon {
+  color: var(--teal-dark);
+  stroke: var(--teal-dark);
+}
+
+.nav-btn-howto.is-back-mode:hover {
+  background: var(--teal-soft);
 }
 
 .nav-btn-fav {
   color: var(--heart-active);
-  background: #FFF1F2;
-  border-color: #FECDD3;
+  background: var(--heart-bg-active);
+  border-color: var(--heart-border-active);
 }
 
 .nav-btn-fav:hover {
@@ -280,7 +334,7 @@ input {
    SEARCH SECTION
    ========================================================================== */
 .search-section {
-  padding: 4px 2px 14px 2px;
+  padding: 4px 2px 12px 2px;
 }
 
 .search-box-wrapper {
@@ -296,8 +350,8 @@ input {
 }
 
 .search-box-wrapper:focus-within {
-  border-color: var(--gold-accent);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+  border-color: var(--teal-accent);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
 }
 
 .search-icon {
@@ -322,7 +376,6 @@ input {
   font-weight: 400;
 }
 
-/* Remove default webkit search cancel button */
 .search-input::-webkit-search-cancel-button {
   display: none;
 }
@@ -354,8 +407,8 @@ input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 4px 2px 4px;
-  font-size: 0.75rem;
+  padding: 8px 4px 0 4px;
+  font-size: 0.76rem;
 }
 
 .results-count-text {
@@ -363,16 +416,8 @@ input {
   color: var(--text-secondary);
 }
 
-.long-press-tip {
-  color: var(--text-muted);
-  font-style: italic;
-  font-size: 0.7rem;
-}
-
 /* ==========================================================================
    3-ACROSS GEMSTONES GRID
-   Requirement: "The list should be 3 across and be scrollable so that the 
-   user can browse through all the statements."
    ========================================================================== */
 .grid-container {
   display: grid;
@@ -393,7 +438,7 @@ input {
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  padding: 8px 6px 10px 6px;
+  padding: 10px 6px 11px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -409,64 +454,12 @@ input {
 .gem-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: var(--gold-border);
+  border-color: var(--teal-border);
 }
 
 .gem-card:active {
-  transform: scale(0.96);
-  border-color: var(--gold-accent);
-}
-
-/* Long-press active indicator animation */
-.gem-card.long-pressing {
-  transform: scale(0.94);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.4);
-  border-color: var(--heart-active);
-  transition: transform 0.4s ease;
-}
-
-/* Favorite Heart Toggle on Card */
-.card-fav-btn {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  background: var(--heart-bg);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.card-fav-btn:hover {
-  transform: scale(1.15);
-}
-
-.card-fav-btn:active {
-  transform: scale(0.9);
-}
-
-.card-fav-btn svg {
-  width: 16px;
-  height: 16px;
-  color: var(--heart-inactive);
-  stroke: #94A3B8;
-  stroke-width: 2;
-  fill: none;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.card-fav-btn.is-fav svg {
-  color: var(--heart-active);
-  fill: var(--heart-active);
-  stroke: var(--heart-active);
-  transform: scale(1.08);
+  transform: scale(0.97);
+  border-color: var(--teal-accent);
 }
 
 /* Gemstone Image Frame */
@@ -474,7 +467,7 @@ input {
   width: 100%;
   max-width: 76px;
   aspect-ratio: 1 / 1;
-  margin: 4px 0 6px 0;
+  margin: 2px 0 7px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -494,44 +487,53 @@ input {
   transform: scale(1.06);
 }
 
-/* Gemstone Text */
+/* Gemstone Text: Prominent Bold Concept ("I am" + Concept) & Smaller Black Stone Name */
 .gem-info {
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 100%;
-  gap: 2px;
-}
-
-.gem-stone-name {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--primary-gold);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0 2px;
+  gap: 4px;
 }
 
 .gem-statement {
-  font-size: 0.7rem;
-  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   color: var(--text-primary);
-  line-height: 1.25;
+}
+
+.gem-iam-line {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.gem-concept-line {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.22;
+  padding: 0 2px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 1.75em;
-  padding: 0 1px;
 }
 
-.gem-verse-badge {
-  font-size: 0.62rem;
-  color: var(--text-muted);
+.gem-stone-name {
+  font-size: 0.66rem;
   font-weight: 500;
-  margin-top: 3px;
+  color: #000000;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding: 0 2px;
 }
 
 /* ==========================================================================
@@ -549,14 +551,13 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--primary-gold);
-  font-size: 0.86rem;
-  font-weight: 600;
+  color: var(--primary-teal);
+  font-size: 0.85rem;
+  font-weight: 700;
   padding: 6px 12px 6px 8px;
-  margin-left: -8px;
   border-radius: var(--radius-full);
-  background: var(--gold-light);
-  border: 1px solid var(--gold-border);
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
   transition: all var(--transition-fast);
 }
 
@@ -566,25 +567,26 @@ input {
 }
 
 .back-link-btn:hover {
-  background: #F8ECD1;
-  color: #926705;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
 }
 
 .subpage-title {
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.02em;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .subpage-subtitle {
   font-size: 0.84rem;
-  color: var(--text-muted);
+  color: var(--primary-teal);
+  font-weight: 500;
 }
 
 /* ==========================================================================
-   EMPTY STATES
+   EMPTY STATES & BUTTONS
    ========================================================================== */
 .empty-state {
   display: flex;
@@ -600,8 +602,8 @@ input {
   width: 64px;
   height: 64px;
   border-radius: var(--radius-full);
-  background: var(--bg-surface-alt);
-  color: var(--text-muted);
+  background: var(--teal-light);
+  color: var(--primary-teal);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -614,7 +616,7 @@ input {
 }
 
 .heart-empty-icon {
-  background: #FFF1F2;
+  background: var(--heart-bg-active);
   color: var(--heart-active);
 }
 
@@ -627,7 +629,7 @@ input {
 .empty-state p {
   font-size: 0.88rem;
   color: var(--text-secondary);
-  max-width: 340px;
+  max-width: 360px;
   line-height: 1.5;
 }
 
@@ -635,36 +637,36 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border-radius: var(--radius-full);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-sm);
 }
 
 .btn-primary {
-  background: var(--primary-gold);
+  background: var(--primary-teal);
   color: #FFFFFF;
-  border: 1px solid #9A7007;
+  border: 1px solid var(--teal-dark);
 }
 
 .btn-primary:hover {
-  background: #9A7007;
+  background: var(--teal-dark);
 }
 
 .btn-outline {
   background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1.5px solid var(--border-light);
+  color: var(--primary-teal);
+  border: 1.5px solid var(--teal-border);
 }
 
 .btn-outline:hover {
-  background: var(--bg-surface-alt);
+  background: var(--teal-light);
 }
 
 /* ==========================================================================
-   HOW TO USE / INSTRUCTIONS VIEW
+   HOW TO USE / INSTRUCTIONS VIEW (Teals & Blues Palette)
    ========================================================================== */
 .instructions-card {
   background: var(--bg-surface);
@@ -684,8 +686,8 @@ input {
 }
 
 .hero-instruction {
-  background: var(--gold-light);
-  border: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, var(--teal-light) 0%, var(--blue-light) 100%);
+  border: 1px solid var(--teal-border);
   padding: 16px;
   border-radius: var(--radius-md);
 }
@@ -696,21 +698,21 @@ input {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: var(--primary-gold);
+  background: var(--primary-teal);
   color: #FFFFFF;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: var(--radius-full);
 }
 
 .hero-instruction h3 {
   font-size: 1.18rem;
-  font-weight: 700;
-  color: #745103;
+  font-weight: 800;
+  color: var(--teal-dark);
 }
 
 .hero-instruction p {
   font-size: 0.9rem;
-  color: #574009;
+  color: #134E4A;
   line-height: 1.55;
 }
 
@@ -724,7 +726,7 @@ input {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: var(--primary-gold);
+  background: var(--primary-teal);
   color: #FFFFFF;
   font-weight: 700;
   font-size: 0.95rem;
@@ -732,72 +734,135 @@ input {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(184, 134, 11, 0.25);
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
 }
 
 .step-content {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  flex: 1;
 }
 
 .step-content h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--teal-dark);
 }
 
 .step-content p {
   font-size: 0.88rem;
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.52;
+}
+
+/* Heart & Memorization Icon Explanation Box */
+.icon-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.icon-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.icon-guide-item strong {
+  color: var(--text-primary);
+}
+
+.icon-guide-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.icon-guide-heart {
+  background: var(--heart-bg-active);
+  border: 1px solid var(--heart-border-active);
+  color: var(--heart-active);
+}
+
+.icon-guide-heart svg {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-guide-memo {
+  background: var(--memo-bg-active);
+  border: 1px solid var(--memo-border-active);
+  color: var(--memo-active);
+}
+
+.icon-guide-memo svg {
+  width: 17px;
+  height: 14px;
 }
 
 .pwa-install-boxes {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .pwa-box {
-  background: var(--bg-surface-alt);
-  border: 1px solid var(--border-light);
+  background: var(--blue-light);
+  border: 1px solid var(--blue-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   color: var(--text-secondary);
   line-height: 1.45;
 }
 
 .pwa-box strong {
-  color: var(--text-primary);
-  display: block;
-  margin-bottom: 2px;
+  color: #0C4A6E;
+  display: inline;
 }
 
 .instruction-footer {
-  padding-top: 10px;
+  padding-top: 8px;
   display: flex;
   justify-content: center;
 }
 
 /* ==========================================================================
-   DETAIL VIEW (SCRIPTURE VERSES)
+   DETAIL VIEW - ALWAYS-ON-TOP STICKY COMPACT GEM SECTION (Teal Palette)
    ========================================================================== */
-.detail-top-nav {
+.detail-sticky-header {
   position: sticky;
   top: var(--header-height);
   z-index: 90;
-  background: var(--bg-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 8px 4px;
+  background: rgba(248, 250, 252, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  margin: -12px -10px 14px -10px;
+  padding: 6px 10px 10px 10px;
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.detail-top-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-light);
-  margin-bottom: 12px;
+  padding-bottom: 8px;
 }
 
 .detail-actions {
@@ -807,8 +872,8 @@ input {
 }
 
 .action-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-full);
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
@@ -821,45 +886,34 @@ input {
 }
 
 .action-icon-btn:hover {
-  background: var(--gold-light);
-  border-color: var(--gold-border);
-  color: var(--primary-gold);
+  background: var(--teal-light);
+  border-color: var(--teal-border);
+  color: var(--primary-teal);
 }
 
 .action-icon-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .font-size-label {
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
-.btn-fav-detail.is-fav {
-  background: #FFF1F2;
-  border-color: #FECDD3;
-}
-
-.btn-fav-detail.is-fav svg {
-  color: var(--heart-active);
-  fill: var(--heart-active);
-  stroke: var(--heart-active);
-}
-
-/* Detail Hero Card */
+/* Compact Horizontal Detail Hero Card so it fits phones while sticky */
 .detail-hero {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  padding: 20px 16px;
+  border: 1px solid var(--teal-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  text-align: center;
+  text-align: left;
+  gap: 12px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
   position: relative;
   overflow: hidden;
 }
@@ -867,23 +921,22 @@ input {
 .detail-hero::before {
   content: '';
   position: absolute;
-  top: -50px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 220px;
-  height: 220px;
+  top: -40px;
+  left: -20px;
+  width: 150px;
+  height: 150px;
   border-radius: var(--radius-full);
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0) 70%);
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.12) 0%, rgba(13, 148, 136, 0) 70%);
   pointer-events: none;
 }
 
 .detail-gem-frame {
-  width: 110px;
-  height: 110px;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  flex-shrink: 0;
   z-index: 1;
 }
 
@@ -897,49 +950,50 @@ input {
 .detail-meta {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
   z-index: 1;
 }
 
+.detail-meta-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .detail-stone-badge {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--primary-gold);
-  background: var(--gold-light);
-  border: 1px solid var(--gold-border);
-  padding: 3px 12px;
+  color: var(--primary-teal);
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  padding: 2px 9px;
   border-radius: var(--radius-full);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-.detail-declaration-title {
-  font-family: var(--font-scripture);
-  font-size: 2.1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 2px 0;
-}
-
-.detail-stats-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
 .detail-verse-count {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
+.detail-declaration-title {
+  font-family: var(--font-scripture);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text-black);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
 .detail-prayer-prompt {
-  font-size: 0.78rem;
-  color: var(--primary-gold);
+  font-size: 0.74rem;
+  color: var(--primary-teal);
   font-style: italic;
 }
 
@@ -953,12 +1007,25 @@ input {
   margin-bottom: 24px;
 }
 
+.verse-section-heading {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary-teal);
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  margin-top: 6px;
+}
+
 .verse-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
-  border-left: 3.5px solid var(--gold-accent);
+  border-left: 3.5px solid var(--teal-accent);
   border-radius: var(--radius-md);
-  padding: 14px 14px 16px 16px;
+  padding: 13px 14px 12px 15px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -968,36 +1035,184 @@ input {
 
 .verse-card:hover {
   box-shadow: var(--shadow-md);
-  border-left-color: var(--primary-gold);
+  border-left-color: var(--primary-teal);
+}
+
+.verse-card.is-fav-passage {
+  border-left-color: var(--heart-active);
+  background: linear-gradient(to bottom, #FFFBFB 0%, #FFFFFF 36px);
+}
+
+/* Optional gem link chip inside Favourites view */
+.fav-gem-source-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--radius-full);
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  color: var(--teal-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.fav-gem-source-btn:hover {
+  background: var(--teal-soft);
+}
+
+.fav-gem-thumb {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
 .verse-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 10px;
 }
 
+/* Verse Reference Pill - kept in the original font and sapphire blue color */
 .verse-ref-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--font-ui);
   font-size: 0.84rem;
   font-weight: 700;
-  color: #1E3A8A; /* Bible reference sapphire tone */
+  color: #1E3A8A;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: var(--radius-full);
+  line-height: 1.3;
+}
+
+/* Top-Right Memorization Check Mark & Heart Icons */
+.verse-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-passage-icon {
+  width: 33px;
+  height: 33px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  color: var(--icon-inactive);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-passage-icon:hover {
+  transform: scale(1.1);
+}
+
+.btn-passage-icon:active {
+  transform: scale(0.92);
+}
+
+/* Memorization Double Check Icon */
+.btn-memo-verse svg {
+  width: 19px;
+  height: 15px;
+  stroke: #94A3B8;
+  transition: all var(--transition-fast);
+}
+
+.btn-memo-verse:hover {
+  border-color: var(--memo-border-active);
+  background: #F0FDF4;
+}
+
+.btn-memo-verse.is-memorized {
+  background: var(--memo-bg-active);
+  border-color: var(--memo-border-active);
+  color: var(--memo-active);
+}
+
+.btn-memo-verse.is-memorized svg {
+  stroke: var(--memo-active);
+}
+
+/* Heart Favourite Icon on Passage */
+.btn-fav-verse svg {
+  width: 16px;
+  height: 16px;
+  stroke: #94A3B8;
+  fill: none;
+  transition: all var(--transition-fast);
+}
+
+.btn-fav-verse:hover {
+  border-color: var(--heart-border-active);
+  background: var(--heart-bg-active);
+}
+
+.btn-fav-verse.is-fav {
+  background: var(--heart-bg-active);
+  border-color: var(--heart-border-active);
+  color: var(--heart-active);
+}
+
+.btn-fav-verse.is-fav svg {
+  stroke: var(--heart-active);
+  fill: var(--heart-active);
+}
+
+/* Blacker, bolder scripture text with small superscript verse numbers */
+.verse-text-content {
+  font-family: var(--font-scripture);
+  font-size: var(--verse-size);
+  font-weight: 500;
+  line-height: var(--verse-line-height);
+  color: var(--text-black);
+  white-space: pre-line;
+  letter-spacing: 0.004em;
+}
+
+.verse-text-content .verse-num {
+  font-family: var(--font-ui);
+  font-size: 0.64em;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 0;
+  color: var(--primary-teal);
+  margin-right: 2px;
+  user-select: none;
+}
+
+.verse-empty-note {
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Copy Button at the Bottom of the Verse */
+.verse-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 2px;
 }
 
 .btn-copy-verse {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.74rem;
+  gap: 5px;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
-  padding: 4px 8px;
+  color: var(--text-secondary);
+  padding: 5px 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface-alt);
   border: 1px solid var(--border-light);
@@ -1010,22 +1225,13 @@ input {
 }
 
 .btn-copy-verse:hover {
-  color: var(--primary-gold);
-  border-color: var(--gold-border);
-  background: var(--gold-light);
-}
-
-.verse-text-content {
-  font-family: var(--font-scripture);
-  font-size: var(--verse-size);
-  line-height: var(--verse-line-height);
-  color: #242E3D;
-  white-space: pre-line;
-  letter-spacing: 0.01em;
+  color: var(--primary-teal);
+  border-color: var(--teal-border);
+  background: var(--teal-light);
 }
 
 /* ==========================================================================
-   DETAIL BOTTOM NAVIGATION (Adjacent Gems)
+   DETAIL BOTTOM NAVIGATION (Adjacent Gems - Teal Palette)
    ========================================================================== */
 .detail-bottom-nav {
   display: flex;
@@ -1047,14 +1253,14 @@ input {
 }
 
 .btn-nav-gem:hover {
-  border-color: var(--gold-border);
-  background: var(--gold-light);
+  border-color: var(--teal-border);
+  background: var(--teal-light);
 }
 
 .btn-nav-gem svg {
   width: 20px;
   height: 20px;
-  color: var(--primary-gold);
+  color: var(--primary-teal);
   flex-shrink: 0;
 }
 
@@ -1121,32 +1327,60 @@ input {
 /* ==========================================================================
    RESPONSIVE ADJUSTMENTS FOR SMALL SCREENS & NOTCHES
    ========================================================================== */
-@media (max-width: 380px) {
+@media (max-width: 440px) {
   .header-inner {
     padding: 0 8px;
   }
+  .brand-logo-img,
+  .brand-gem-icon {
+    height: 38px;
+  }
   .brand-title {
-    font-size: 0.95rem;
+    font-size: 0.86rem;
   }
   .brand-subtitle {
+    font-size: 0.6rem;
+  }
+  .nav-btn {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+  }
+  /* Hide "Favourites" word on narrow screens so "How to Use" / "Back to All" always fits */
+  .nav-btn-fav .nav-btn-text {
     display: none;
   }
-  .nav-btn-text {
+}
+
+@media (max-width: 360px) {
+  .brand-subtitle {
     display: none;
   }
   .grid-container {
     gap: 6px;
   }
   .gem-card {
-    padding: 6px 3px 8px 3px;
+    padding: 7px 3px 9px 3px;
   }
   .gem-frame {
     max-width: 60px;
   }
-  .gem-stone-name {
-    font-size: 0.68rem;
+  .gem-iam-line {
+    font-size: 0.69rem;
   }
-  .gem-statement {
-    font-size: 0.65rem;
+  .gem-concept-line {
+    font-size: 0.77rem;
+  }
+  .gem-stone-name {
+    font-size: 0.62rem;
+  }
+  .detail-gem-frame {
+    width: 46px;
+    height: 46px;
+  }
+  .detail-declaration-title {
+    font-size: 1.14rem;
+  }
+  .detail-prayer-prompt {
+    display: none;
   }
 }
