@@ -20,7 +20,7 @@ const coreAssets = [
 ];
 
 const swContent = `// Identity Gems Service Worker - Full Offline Support
-const CACHE_NAME = 'identity-gems-v3';
+const CACHE_NAME = 'identity-gems-v4';
 const ASSETS_TO_CACHE = ${JSON.stringify(coreAssets, null, 2)};
 
 self.addEventListener('install', (event) => {

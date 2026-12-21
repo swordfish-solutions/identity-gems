@@ -494,9 +494,9 @@
 
     const cleanConcept = getCleanConceptName(gem.statement);
     const sourceChipHtml = options.showGemSource
-      ? `<button type="button" class="fav-gem-source-btn" title="Open ${escapeHtml(gem.stone)}">
+      ? `<button type="button" class="fav-gem-source-btn" title="Open I am ${escapeHtml(cleanConcept)}">
            <img src="${gem.imagePath || ('assets/gems/gem-' + gem.id + '.png')}" alt="" class="fav-gem-thumb">
-           <span>I am ${escapeHtml(cleanConcept)} • ${escapeHtml(gem.stone)}</span>
+           <span>I am ${escapeHtml(cleanConcept)} <span class="fav-stone-sub">• ${escapeHtml(gem.stone)}</span></span>
          </button>`
       : '';
 
@@ -558,7 +558,7 @@
     const copyBtn = verseCard.querySelector('.btn-copy-verse');
     copyBtn.addEventListener('click', () => {
       const bodyText = verseObj.text ? `\n\n"${verseObj.text}"` : '';
-      const textToCopy = `${verseObj.reference}${bodyText}\n\n— Gems of Identity in Christ: I am ${cleanConcept} (${gem.stone})`;
+      const textToCopy = `${verseObj.reference}${bodyText}\n\nI am ${cleanConcept} - Gems of Identity in Christ`;
       copyToClipboard(textToCopy, `Copied ${verseObj.reference} to clipboard`);
     });
 
@@ -643,11 +643,11 @@
     const nextGem = state.gems.find(g => g.id === nextId);
 
     if (prevGem) {
-      el.prevGemName.textContent = prevGem.stone;
+      el.prevGemName.textContent = `I am ${getCleanConceptName(prevGem.statement)}`;
       el.btnPrevGem.onclick = () => navigateTo('detail', prevId);
     }
     if (nextGem) {
-      el.nextGemName.textContent = nextGem.stone;
+      el.nextGemName.textContent = `I am ${getCleanConceptName(nextGem.statement)}`;
       el.btnNextGem.onclick = () => navigateTo('detail', nextId);
     }
   }
@@ -716,16 +716,17 @@
     const gem = state.gems.find(g => g.id === state.selectedGemId);
     if (!gem) return;
 
+    const cleanConcept = getCleanConceptName(gem.statement);
     const firstVerse = gem.verses && gem.verses.length > 0 ? gem.verses[0] : null;
-    let shareText = `💎 Gems of Identity in Christ (#${gem.id}): ${gem.declaration || ('I am ' + getCleanConceptName(gem.statement))}\nGemstone: ${gem.stone}\n\n`;
+    let shareText = '';
     if (firstVerse && firstVerse.text) {
-      shareText += `"${firstVerse.text}"\n— ${firstVerse.reference}\n\n`;
+      shareText += `${firstVerse.reference}\n\n"${firstVerse.text}"\n\n`;
     }
-    shareText += `From Gems of Identity in Christ.`;
+    shareText += `I am ${cleanConcept} - Gems of Identity in Christ`;
 
     if (navigator.share) {
       navigator.share({
-        title: `I am ${getCleanConceptName(gem.statement)} - ${gem.stone}`,
+        title: `I am ${cleanConcept} - Gems of Identity in Christ`,
         text: shareText
       }).catch(() => {});
     } else {

@@ -462,12 +462,12 @@ input {
   border-color: var(--teal-accent);
 }
 
-/* Gemstone Image Frame */
+/* Gemstone Image Frame (2/3 size to keep focus on Identity words) */
 .gem-frame {
   width: 100%;
-  max-width: 76px;
+  max-width: 50px;
   aspect-ratio: 1 / 1;
-  margin: 2px 0 7px 0;
+  margin: 2px 0 5px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -505,27 +505,36 @@ input {
 }
 
 .gem-iam-line {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.15;
 }
 
 .gem-concept-line {
-  font-size: 0.84rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.22;
+  line-height: 1.2;
   padding: 0 2px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+@media (min-width: 480px) {
+  .gem-iam-line {
+    font-size: 0.86rem;
+  }
+  .gem-concept-line {
+    font-size: 1.02rem;
+  }
+}
+
 .gem-stone-name {
-  font-size: 0.66rem;
-  font-weight: 500;
+  font-size: 0.58rem;
+  font-weight: 400;
   color: #000000;
   line-height: 1.2;
   letter-spacing: -0.005em;
@@ -931,8 +940,8 @@ input {
 }
 
 .detail-gem-frame {
-  width: 56px;
-  height: 56px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -965,29 +974,29 @@ input {
 }
 
 .detail-stone-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 600;
   color: var(--primary-teal);
   background: var(--teal-light);
   border: 1px solid var(--teal-border);
-  padding: 2px 9px;
+  padding: 1px 8px;
   border-radius: var(--radius-full);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .detail-verse-count {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .detail-declaration-title {
   font-family: var(--font-scripture);
-  font-size: 1.32rem;
+  font-size: 1.48rem;
   font-weight: 700;
   color: var(--text-black);
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.01em;
 }
 
@@ -1064,9 +1073,15 @@ input {
 }
 
 .fav-gem-thumb {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
+}
+
+.fav-stone-sub {
+  font-size: 0.65rem;
+  font-weight: 500;
+  opacity: 0.85;
 }
 
 .verse-header {
@@ -1362,23 +1377,23 @@ input {
     padding: 7px 3px 9px 3px;
   }
   .gem-frame {
-    max-width: 60px;
+    max-width: 40px;
   }
   .gem-iam-line {
-    font-size: 0.69rem;
+    font-size: 0.76rem;
   }
   .gem-concept-line {
-    font-size: 0.77rem;
+    font-size: 0.86rem;
   }
   .gem-stone-name {
-    font-size: 0.62rem;
+    font-size: 0.54rem;
   }
   .detail-gem-frame {
-    width: 46px;
-    height: 46px;
+    width: 31px;
+    height: 31px;
   }
   .detail-declaration-title {
-    font-size: 1.14rem;
+    font-size: 1.26rem;
   }
   .detail-prayer-prompt {
     display: none;
