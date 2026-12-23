@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.neil_e86.identity_gems.twa",
+      "sha256_cert_fingerprints": [
+        "F4:71:45:F1:0C:BA:76:31:51:CF:D1:BC:5B:AB:03:F9:FE:AE:27:C7:13:F1:3A:50:4F:3D:89:1C:3E:80:C0:2F"
+      ]
+    }
+  }
+]

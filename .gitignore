@@ -1,0 +1,5 @@
+# Never commit private Android signing keys or credentials
+*.keystore
+*.jks
+*signing-key-info*
+App files/
