@@ -1,12 +1,10 @@
 const fs = require('fs');
-const path = require('path');
 
 const data = JSON.parse(fs.readFileSync('gems_data.json', 'utf8'));
 const gemImages = data.map(g => g.imagePath);
 
 const coreAssets = [
-  './',
-  './index.html',
+  '/',
   './styles.css',
   './app.js',
   './gems_data.js',
@@ -20,7 +18,7 @@ const coreAssets = [
 ];
 
 const swContent = `// Identity Gems Service Worker - Full Offline Support
-const CACHE_NAME = 'identity-gems-v4';
+const CACHE_NAME = 'identity-gems-v5';
 const ASSETS_TO_CACHE = ${JSON.stringify(coreAssets, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -47,29 +45,63 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function cleanRedirectedResponse(response) {
+  if (!response || !response.redirected) {
+    return Promise.resolve(response);
+  }
+  return response.blob().then((body) => new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers
+  }));
+}
+
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+
+  // Never intercept Digital Asset Links or other .well-known endpoints
+  if (url.pathname.startsWith('/.well-known/')) return;
+
+  // Handle top-level page navigations (both "/" and "/index.html") cleanly without redirected responses
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      caches.match('/').then((cachedRoot) => {
+        if (cachedRoot && !cachedRoot.redirected) {
+          return cachedRoot;
+        }
+        return fetch('/').then((networkResponse) => {
+          return cleanRedirectedResponse(networkResponse).then((cleanRes) => {
+            if (cleanRes && cleanRes.status === 200) {
+              const copy = cleanRes.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+            }
+            return cleanRes;
+          });
+        });
+      }).catch(() => caches.match('/'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        return cachedResponse;
+        return cleanRedirectedResponse(cachedResponse);
       }
       return fetch(event.request).then((networkResponse) => {
         if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
           return networkResponse;
         }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
+        return cleanRedirectedResponse(networkResponse).then((cleanRes) => {
+          const responseToCache = cleanRes.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+          return cleanRes;
         });
-        return networkResponse;
-      }).catch(() => {
-        // Fallback if offline and asset not cached
-        if (event.request.headers.get('accept') && event.request.headers.get('accept').includes('text/html')) {
-          return caches.match('./index.html');
-        }
       });
     })
   );
