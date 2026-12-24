@@ -1,5 +1,5 @@
 // Identity Gems Service Worker - Full Offline Support
-const CACHE_NAME = 'identity-gems-v5';
+const CACHE_NAME = 'identity-gems-v6';
 const ASSETS_TO_CACHE = [
   "/",
   "./styles.css",
@@ -10,7 +10,10 @@ const ASSETS_TO_CACHE = [
   "./assets/menu-stone.jpg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/icon-maskable-192.png",
+  "./assets/icon-maskable-512.png",
   "./assets/apple-touch-icon.png",
+  "./assets/favicon-32.png",
   "./assets/gems/gem-1.png",
   "./assets/gems/gem-2.png",
   "./assets/gems/gem-3.png",

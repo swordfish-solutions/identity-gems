@@ -13,12 +13,15 @@ const coreAssets = [
   './assets/menu-stone.jpg',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/icon-maskable-192.png',
+  './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png',
+  './assets/favicon-32.png',
   ...gemImages.map(img => `./${img}`)
 ];
 
 const swContent = `// Identity Gems Service Worker - Full Offline Support
-const CACHE_NAME = 'identity-gems-v5';
+const CACHE_NAME = 'identity-gems-v6';
 const ASSETS_TO_CACHE = ${JSON.stringify(coreAssets, null, 2)};
 
 self.addEventListener('install', (event) => {
